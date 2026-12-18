@@ -4,6 +4,14 @@
  */
 package com.mycompany.crudmongo;
 
+import java.awt.Color;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowListener;
+import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import org.bson.Document;
@@ -12,7 +20,7 @@ import org.bson.Document;
  *
  * @author Usuario
  */
-public class FrmClientes extends javax.swing.JFrame {
+public class FrmClientes extends javax.swing.JFrame implements WindowListener,MouseListener,KeyListener {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FrmClientes.class.getName());
 
@@ -25,12 +33,15 @@ public class FrmClientes extends javax.swing.JFrame {
     
     public FrmClientes() {
         initComponents();
+        this.setTitle("Formato Clientes");
+        this.setLocationRelativeTo(null);
+        btnLimpiar.addMouseListener(this);
         modelo = new DefaultTableModel(
         new Object[]{"Id", "Nombre", "Ciudad", "Edad"}, 0
             );
             tblClientes.setModel(modelo);
             cargarTabla();
-                    cargarTabla(); 
+        txtId.addKeyListener(this);
     }
     private void cargarTabla() {
     modelo.setRowCount(0); // limpiar tabla
@@ -75,6 +86,7 @@ public class FrmClientes extends javax.swing.JFrame {
         btnLimpiar = new javax.swing.JButton();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblClientes = new javax.swing.JTable();
+        lblMensaje = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -95,7 +107,7 @@ public class FrmClientes extends javax.swing.JFrame {
 
         txtId.addActionListener(this::txtIdActionPerformed);
 
-        btnGuardar.setText("Guardad");
+        btnGuardar.setText("Guardar");
         btnGuardar.addActionListener(this::btnGuardarActionPerformed);
 
         btnActualizar.setText("Actualizar");
@@ -144,6 +156,10 @@ public class FrmClientes extends javax.swing.JFrame {
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(7, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 408, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(25, 25, 25)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -166,12 +182,9 @@ public class FrmClientes extends javax.swing.JFrame {
                             .addComponent(txtId)
                             .addComponent(txtNombre)
                             .addComponent(txtCiudad)
-                            .addComponent(txtEdad, javax.swing.GroupLayout.DEFAULT_SIZE, 194, Short.MAX_VALUE))))
+                            .addComponent(txtEdad, javax.swing.GroupLayout.DEFAULT_SIZE, 194, Short.MAX_VALUE)))
+                    .addComponent(lblMensaje, javax.swing.GroupLayout.PREFERRED_SIZE, 348, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(7, Short.MAX_VALUE)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 408, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -198,8 +211,10 @@ public class FrmClientes extends javax.swing.JFrame {
                     .addComponent(btnActualizar)
                     .addComponent(btnEliminar)
                     .addComponent(btnLimpiar))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 402, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(lblMensaje, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 350, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -225,14 +240,22 @@ public class FrmClientes extends javax.swing.JFrame {
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
         // TODO add your handling code here:
+        if (txtNombre.getText().trim().isEmpty() || 
+            txtCiudad.getText().trim().isEmpty() || 
+            txtEdad.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Por favor, complete todos los campos.");
+            return;
+        }
         dao.insertar(
-        txtNombre.getText(),
-        txtCiudad.getText(),
-        Integer.parseInt(txtEdad.getText())
+            txtNombre.getText(),
+            txtCiudad.getText(),
+            Integer.parseInt(txtEdad.getText())
         );
         JOptionPane.showMessageDialog(this, "Cliente guardado");
         borrarTexto();
         cargarTabla();
+        if (evt.getSource() == btnGuardar) {
+            jPanel1.setBackground(Color.YELLOW);}
         
     }//GEN-LAST:event_btnGuardarActionPerformed
 
@@ -271,6 +294,7 @@ public class FrmClientes extends javax.swing.JFrame {
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
         // TODO add your handling code here:
+        addMouseListener(this);
         borrarTexto();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
@@ -324,10 +348,91 @@ public class FrmClientes extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblMensaje;
     private javax.swing.JTable tblClientes;
     private javax.swing.JTextField txtCiudad;
     private javax.swing.JTextField txtEdad;
     private javax.swing.JTextField txtId;
     private javax.swing.JTextField txtNombre;
     // End of variables declaration//GEN-END:variables
+
+    @Override
+    public void windowOpened(WindowEvent e) {
+        System.out.println("La ventana fue Abierta");
+    }
+
+    @Override
+    public void windowClosing(WindowEvent e) {
+        System.out.println("Intentando cerrar la ventana");
+    }
+
+    @Override
+    public void windowClosed(WindowEvent e) {
+        System.out.println("La ventana fue Cerrada");
+    }
+
+    @Override
+    public void windowIconified(WindowEvent e) {
+        System.out.println("La ventana fue minimizada");
+    }
+
+    @Override
+    public void windowDeiconified(WindowEvent e) {
+        System.out.println("Ventana restaurada");
+    }
+
+    @Override
+    public void windowActivated(WindowEvent e) {
+        System.out.println("Ventana activada");
+    }
+
+    @Override
+    public void windowDeactivated(WindowEvent e) {
+        System.out.println("Ventana desactivada");
+    }
+
+    @Override
+    public void mouseClicked(MouseEvent e) {
+        jPanel1.setBackground(Color.RED);
+        System.out.println("Mouse Clicked");
+    }
+
+    @Override
+    public void mousePressed(MouseEvent e) {
+        jPanel1.setBackground(Color.YELLOW);
+        System.out.println("Mouse Pressed");
+    }
+
+    @Override
+    public void mouseReleased(MouseEvent e) {
+        jPanel1.setBackground(Color.GREEN);
+        System.out.println("Mouse Released");
+    }
+
+    @Override
+    public void mouseEntered(MouseEvent e) {
+        jPanel1.setBackground(Color.CYAN);
+        System.out.println("Mouse Entered");
+    }
+
+    @Override
+    public void mouseExited(MouseEvent e) {
+        jPanel1.setBackground(Color.WHITE);
+        System.out.println("Mouse Exited");
+    }
+
+    @Override
+    public void keyTyped(KeyEvent e) {
+        lblMensaje.setText("Tecla escrita: " + e.getKeyChar());
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        System.out.println("Tecla presionada");
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        System.out.println("Tecla liberada");
+    }
 }
