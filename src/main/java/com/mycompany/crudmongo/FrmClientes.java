@@ -274,6 +274,8 @@ public class FrmClientes extends javax.swing.JFrame implements WindowListener,Mo
 
          cargarTabla();
          JOptionPane.showMessageDialog(this, "Cliente actualizado");
+         if (evt.getSource() == btnActualizar) {
+            jPanel1.setBackground(Color.PINK);}
     }//GEN-LAST:event_btnActualizarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
